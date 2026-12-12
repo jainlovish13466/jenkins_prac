@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What is Jenkins? — CI/CD Automation Overview</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #273549;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-secondary: #818cf8;
+      --success: #22c55e;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Subtle animated background glow */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(129, 140, 248, 0.12), transparent 45%);
+      animation: driftGlow 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-2%, 3%) scale(1.06); }
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .hero-content {
+      animation: fadeSlideUp 0.8s ease-out both;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 4.5vw, 3.3rem);
+      line-height: 1.15;
+      margin-bottom: 1.1rem;
+      background: linear-gradient(90deg, #ffffff, var(--accent), var(--accent-secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      margin-bottom: 1.8rem;
+      max-width: 58ch;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 0.8rem 1.4rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #09111e;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
+    }
+
+    /* Animated Emblem Card */
+    .emblem-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: fadeSlideUp 1s ease-out 0.15s both;
+    }
+
+    .gear-card {
+      width: 220px;
+      height: 220px;
+      border-radius: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      animation: floatCard 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .gear-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 5px dashed var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      animation: spinSlow 12s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .gear-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Sections */
+    section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-intro {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      max-width: 65ch;
+    }
+
+    /* Pipeline Flow Animation */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      position: relative;
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+      animation: stageFade 0.7s ease-out both;
+    }
+
+    .stage:nth-child(2) { animation-delay: 0.12s; }
+    .stage:nth-child(3) { animation-delay: 0.24s; }
+    .stage:nth-child(4) { animation-delay: 0.36s; }
+
+    @keyframes stageFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .stage-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .stage h3 {
+      font-size: 1.08rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .stage p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Feature Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-secondary);
+    }
+
+    .card h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.12rem;
+      color: #ffffff;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 2rem auto 0;
+      padding: 2rem 1.5rem 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero p {
+        margin-inline: auto;
+      }
+      .pipeline, .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .nav-links {
+        gap: 1rem;
+        font-size: 0.85rem;
+      }
+      .pipeline, .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Jenkins Guide</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#definition">What It Is</a></li>
+        <li><a href="#pipeline">Pipeline</a></li>
+        <li><a href="#features">Key Features</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="definition">
+      <div class="hero-content">
+        <span class="badge">Open-Source Automation Server</span>
+        <h1>What is Jenkins?</h1>
+        <p>
+          <strong>Jenkins</strong> is an open-source automation server written in Java that helps
+          software teams automate the building, testing, and deployment of code—powering
+          <strong>Continuous Integration (CI)</strong> and <strong>Continuous Delivery/Deployment (CD)</strong>.
+        </p>
+        <a href="#pipeline" class="cta-btn">See How It Works</a>
+      </div>
+
+      <div class="emblem-box">
+        <div class="gear-card">
+          <div class="gear-icon">CI</div>
+          <div class="gear-label">Build &amp; Automate</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <h2>How a Jenkins Pipeline Flows</h2>
+      <p class="section-intro">
+        Instead of manually compiling code, running test suites, and pushing releases, Jenkins
+        defines workflows (often as a <code>Jenkinsfile</code>) that run automatically whenever code changes.
+      </p>
+
+      <div class="pipeline">
+        <div class="stage">
+          <div class="stage-num">STEP 01</div>
+          <h3>Code Commit</h3>
+          <p>A developer pushes code to Git (GitHub, GitLab, Bitbucket), triggering Jenkins via webhook or polling.</p>
+        </div>
+        <div class="stage">
+          <div class="stage-num">STEP 02</div>
+          <h3>Build</h3>
+          <p>Jenkins compiles the application, resolves dependencies, and packages artifacts on a controller or agent.</p>
+        </div>
+        <div class="stage">
+          <div class="stage-num">STEP 03</div>
+          <h3>Automated Test</h3>
+          <p>Unit, integration, or security tests run automatically and report pass/fail results immediately.</p>
+        </div>
+        <div class="stage">
+          <div class="stage-num">STEP 04</div>
+          <h3>Deploy</h3>
+          <p>Verified builds are promoted to staging, production, containers, or cloud environments.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Why Teams Use Jenkins</h2>
+      <p class="section-intro">
+        Its flexibility and ecosystem make it a staple across DevOps and software engineering teams.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Vast Plugin Ecosystem</h3>
+          <p>Integrates with Git, Docker, Kubernetes, AWS, Terraform, Maven, Slack, and hundreds of other tools.</p>
+        </div>
+        <div class="card">
+          <h3>Pipeline as Code</h3>
+          <p>Declarative and Scripted Pipelines let you version-control your build logic right alongside app code.</p>
+        </div>
+        <div class="card">
+          <h3>Distributed Builds</h3>
+          <p>Offloads heavy build and test workloads from the Jenkins controller to dedicated agent nodes.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Jenkins — Continuous Integration &amp; Continuous Delivery Overview
+  </footer>
+</body>
+</html>
