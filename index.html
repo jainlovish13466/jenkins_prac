@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What is Jenkins? — CI/CD Automation Overview</title>
+  <title>CI/CD Pipeline Architecture — Detailed Stage-by-Stage Guide</title>
   <style>
     :root {
-      --bg-dark: #0f172a;
+      --bg-dark: #0b1120;
+      --bg-surface: #111827;
       --bg-card: #1e293b;
-      --bg-card-hover: #273549;
+      --bg-card-hover: #263449;
+      --code-bg: #090d16;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
       --accent-secondary: #818cf8;
       --success: #22c55e;
+      --warning: #f59e0b;
       --border: rgba(148, 163, 184, 0.16);
     }
 
@@ -35,57 +38,57 @@
       overflow-x: hidden;
     }
 
-    /* Subtle animated background glow */
+    /* Animated Ambient Background */
     body::before {
       content: "";
       position: fixed;
       inset: -20%;
       z-index: -1;
       background:
-        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
-        radial-gradient(circle at 80% 30%, rgba(129, 140, 248, 0.12), transparent 45%);
-      animation: driftGlow 14s ease-in-out infinite alternate;
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(129, 140, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(34, 197, 94, 0.08), transparent 45%);
+      animation: driftGlow 16s ease-in-out infinite alternate;
     }
 
     @keyframes driftGlow {
       0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-2%, 3%) scale(1.06); }
+      100% { transform: translate(-2%, 2%) scale(1.05); }
     }
 
-    /* Navigation */
+    /* Top Bar */
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       backdrop-filter: blur(12px);
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(11, 17, 32, 0.85);
       border-bottom: 1px solid var(--border);
     }
 
     nav {
-      max-width: 1080px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 1rem 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 1rem;
     }
 
     .brand {
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 0.02em;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.1rem;
     }
 
-    .status-dot {
+    .pulse-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
       animation: pulseRing 2s infinite;
     }
 
@@ -97,50 +100,44 @@
 
     .nav-links {
       display: flex;
-      gap: 1.5rem;
+      gap: 1.4rem;
       list-style: none;
     }
 
     .nav-links a {
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 0.95rem;
-      transition: color 0.25s ease;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
     }
 
     .nav-links a:hover {
       color: var(--accent);
     }
 
+    /* Layout Container */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
     /* Hero Section */
     .hero {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 4.5rem 1.5rem 3.5rem;
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 2.5rem;
+      padding: 4rem 0 2.5rem;
+      animation: fadeUp 0.75s ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill {
+      display: inline-flex;
       align-items: center;
-    }
-
-    .hero-content {
-      animation: fadeSlideUp 0.8s ease-out both;
-    }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(22px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.3rem 0.75rem;
+      gap: 0.5rem;
+      padding: 0.3rem 0.85rem;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
@@ -151,220 +148,342 @@
     }
 
     h1 {
-      font-size: clamp(2.2rem, 4.5vw, 3.3rem);
+      font-size: clamp(2.1rem, 4.2vw, 3.2rem);
       line-height: 1.15;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1rem;
       background: linear-gradient(90deg, #ffffff, var(--accent), var(--accent-secondary));
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
-    .hero p {
+    .hero-desc {
       color: var(--text-muted);
       font-size: 1.08rem;
-      margin-bottom: 1.8rem;
-      max-width: 58ch;
-    }
-
-    .cta-btn {
-      display: inline-block;
-      padding: 0.8rem 1.4rem;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
-      color: #09111e;
-      font-weight: 700;
-      text-decoration: none;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .cta-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
-    }
-
-    /* Animated Emblem Card */
-    .emblem-box {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      animation: fadeSlideUp 1s ease-out 0.15s both;
-    }
-
-    .gear-card {
-      width: 220px;
-      height: 220px;
-      border-radius: 28px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.8rem;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-      animation: floatCard 4.5s ease-in-out infinite;
-    }
-
-    @keyframes floatCard {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-
-    .gear-icon {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 5px dashed var(--accent);
-      display: grid;
-      place-items: center;
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--text-main);
-      animation: spinSlow 12s linear infinite;
-    }
-
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .gear-label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    /* Sections */
-    section {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 3rem 1.5rem;
-    }
-
-    h2 {
-      font-size: 1.75rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .section-intro {
-      color: var(--text-muted);
+      max-width: 72ch;
       margin-bottom: 2rem;
-      max-width: 65ch;
     }
 
-    /* Pipeline Flow Animation */
-    .pipeline {
+    /* Interactive / Animated Pipeline Track */
+    .pipeline-track-wrapper {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem;
+      margin-bottom: 3rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .track-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .track-header h2 {
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .track-status {
+      font-size: 0.82rem;
+      color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pipeline-nodes {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-      margin-top: 1.5rem;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.85rem;
+      position: relative;
     }
 
-    .stage {
+    .node {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
+      border-radius: 12px;
+      padding: 1rem 0.85rem;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text-main);
       position: relative;
-      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
-      animation: stageFade 0.7s ease-out both;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
     }
 
-    .stage:nth-child(2) { animation-delay: 0.12s; }
-    .stage:nth-child(3) { animation-delay: 0.24s; }
-    .stage:nth-child(4) { animation-delay: 0.36s; }
-
-    @keyframes stageFade {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .stage:hover {
-      transform: translateY(-5px);
+    .node:hover {
+      transform: translateY(-4px);
       border-color: var(--accent);
       background: var(--bg-card-hover);
     }
 
-    .stage-num {
-      font-size: 0.78rem;
+    /* Sweeping progress shimmer across pipeline nodes */
+    .node::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: -100%;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      animation: stageSweep 6s ease-in-out infinite;
+    }
+
+    .node:nth-child(1)::after { animation-delay: 0s; }
+    .node:nth-child(2)::after { animation-delay: 1s; }
+    .node:nth-child(3)::after { animation-delay: 2s; }
+    .node:nth-child(4)::after { animation-delay: 3s; }
+    .node:nth-child(5)::after { animation-delay: 4s; }
+    .node:nth-child(6)::after { animation-delay: 5s; }
+
+    @keyframes stageSweep {
+      0%, 100% { left: -100%; }
+      20%, 45% { left: 0; }
+      65% { left: 100%; }
+    }
+
+    .node-step {
+      display: block;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--accent);
-      margin-bottom: 0.4rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.25rem;
     }
 
-    .stage h3 {
-      font-size: 1.08rem;
-      margin-bottom: 0.4rem;
+    .node-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: block;
+      margin-bottom: 0.2rem;
     }
 
-    .stage p {
-      font-size: 0.92rem;
+    .node-sub {
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    /* Feature Cards */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
+    /* Section Styling */
+    section {
+      padding: 2.5rem 0;
     }
 
-    .card {
+    .section-title {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      max-width: 68ch;
+    }
+
+    /* CI vs CD Overview Cards */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .concept-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      transition: transform 0.3s ease, border-color 0.3s ease;
+      border-radius: 16px;
+      padding: 1.75rem;
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
-    .card:hover {
-      transform: translateY(-4px);
+    .concept-card:hover {
       border-color: var(--accent-secondary);
+      transform: translateY(-3px);
     }
 
-    .card h3 {
-      margin-bottom: 0.5rem;
-      font-size: 1.12rem;
-      color: #ffffff;
+    .concept-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-secondary);
+      margin-bottom: 0.4rem;
+      display: block;
     }
 
-    .card p {
+    .concept-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .concept-card p {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.96rem;
     }
+
+    /* Detailed Step-by-Step Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 1.75rem;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .step-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateX(4px);
+    }
+
+    .step-card.cd-phase {
+      border-left-color: var(--success);
+    }
+
+    .step-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .step-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .step-badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    .cd-phase .step-badge {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--success);
+    }
+
+    .step-top h3 {
+      font-size: 1.25rem;
+    }
+
+    .phase-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .step-summary {
+      color: var(--text-main);
+      margin-bottom: 1.15rem;
+      font-size: 0.98rem;
+    }
+
+    .step-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      background: rgba(11, 17, 32, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    .detail-item h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .cd-phase .detail-item h4 {
+      color: var(--success);
+    }
+
+    .detail-item p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Sample Pipeline Code Block */
+    .code-panel {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      background: #131c31;
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    pre {
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .kw { color: #38bdf8; }
+    .str { color: #4ade80; }
+    .cmt { color: #64748b; }
 
     footer {
-      max-width: 1080px;
-      margin: 2rem auto 0;
+      margin-top: 3rem;
       padding: 2rem 1.5rem 3rem;
       border-top: 1px solid var(--border);
+      text-align: center;
       color: var(--text-muted);
       font-size: 0.9rem;
-      text-align: center;
     }
 
-    @media (max-width: 860px) {
-      .hero {
+    @media (max-width: 960px) {
+      .pipeline-nodes {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .step-details {
         grid-template-columns: 1fr;
-        text-align: center;
-      }
-      .hero p {
-        margin-inline: auto;
-      }
-      .pipeline, .grid {
-        grid-template-columns: 1fr 1fr;
       }
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 640px) {
+      .pipeline-nodes,
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
       .nav-links {
-        gap: 1rem;
-        font-size: 0.85rem;
-      }
-      .pipeline, .grid {
-        grid-template-columns: 1fr;
+        display: none;
       }
     }
   </style>
@@ -373,94 +492,330 @@
   <header>
     <nav>
       <div class="brand">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Jenkins Guide</span>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>CI/CD Pipeline Server</span>
       </div>
       <ul class="nav-links">
-        <li><a href="#definition">What It Is</a></li>
-        <li><a href="#pipeline">Pipeline</a></li>
-        <li><a href="#features">Key Features</a></li>
+        <li><a href="#overview">Pipeline Flow</a></li>
+        <li><a href="#ci-vs-cd">CI vs CD</a></li>
+        <li><a href="#stages">Detailed Stages</a></li>
+        <li><a href="#jenkinsfile">Jenkinsfile</a></li>
       </ul>
     </nav>
   </header>
 
-  <main>
-    <section class="hero" id="definition">
-      <div class="hero-content">
-        <span class="badge">Open-Source Automation Server</span>
-        <h1>What is Jenkins?</h1>
-        <p>
-          <strong>Jenkins</strong> is an open-source automation server written in Java that helps
-          software teams automate the building, testing, and deployment of code—powering
-          <strong>Continuous Integration (CI)</strong> and <strong>Continuous Delivery/Deployment (CD)</strong>.
-        </p>
-        <a href="#pipeline" class="cta-btn">See How It Works</a>
-      </div>
+  <main class="container">
+    <!-- Hero & Animated Pipeline Overview -->
+    <section class="hero" id="overview">
+      <span class="pill">Automated Software Delivery Lifecycle</span>
+      <h1>End-to-End CI/CD Pipeline</h1>
+      <p class="hero-desc">
+        A <strong>CI/CD pipeline</strong> automates every step required to take source code from a
+        developer's commit to a live, verified production environment—eliminating manual handoffs,
+        catching bugs early, and enabling frequent, reliable releases.
+      </p>
 
-      <div class="emblem-box">
-        <div class="gear-card">
-          <div class="gear-icon">CI</div>
-          <div class="gear-label">Build &amp; Automate</div>
+      <div class="pipeline-track-wrapper">
+        <div class="track-header">
+          <h2>Live Pipeline Stage Flow (Click any stage to inspect)</h2>
+          <span class="track-status">Pipeline Active &bull; 6 Stages</span>
+        </div>
+
+        <div class="pipeline-nodes">
+          <a href="#stage-1" class="node">
+            <span class="node-step">STAGE 01</span>
+            <span class="node-title">Source</span>
+            <span class="node-sub">Git Push &amp; Webhook</span>
+          </a>
+          <a href="#stage-2" class="node">
+            <span class="node-step">STAGE 02</span>
+            <span class="node-title">Build</span>
+            <span class="node-sub">Compile &amp; Dependencies</span>
+          </a>
+          <a href="#stage-3" class="node">
+            <span class="node-step">STAGE 03</span>
+            <span class="node-title">Test</span>
+            <span class="node-sub">Unit &amp; Integration</span>
+          </a>
+          <a href="#stage-4" class="node">
+            <span class="node-step">STAGE 04</span>
+            <span class="node-title">Security Scan</span>
+            <span class="node-sub">SAST &amp; Vulnerability Check</span>
+          </a>
+          <a href="#stage-5" class="node">
+            <span class="node-step">STAGE 05</span>
+            <span class="node-title">Package</span>
+            <span class="node-sub">Docker Image &amp; Registry</span>
+          </a>
+          <a href="#stage-6" class="node">
+            <span class="node-step">STAGE 06</span>
+            <span class="node-title">Deploy</span>
+            <span class="node-sub">Staging &amp; Production</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <section id="pipeline">
-      <h2>How a Jenkins Pipeline Flows</h2>
-      <p class="section-intro">
-        Instead of manually compiling code, running test suites, and pushing releases, Jenkins
-        defines workflows (often as a <code>Jenkinsfile</code>) that run automatically whenever code changes.
+    <!-- CI vs CD Breakdown -->
+    <section id="ci-vs-cd">
+      <h2 class="section-title">Continuous Integration vs. Continuous Delivery &amp; Deployment</h2>
+      <p class="section-subtitle">
+        CI/CD is split into two halves: validating code changes automatically (CI) and delivering
+        verified artifacts to target environments (CD).
       </p>
 
-      <div class="pipeline">
-        <div class="stage">
-          <div class="stage-num">STEP 01</div>
-          <h3>Code Commit</h3>
-          <p>A developer pushes code to Git (GitHub, GitLab, Bitbucket), triggering Jenkins via webhook or polling.</p>
+      <div class="split-grid">
+        <div class="concept-card">
+          <span class="concept-tag">Stages 01 – 04</span>
+          <h3>Continuous Integration (CI)</h3>
+          <p>
+            Developers merge code changes into a shared Git repository frequently. Every push
+            automatically triggers a clean build, automated test suite, and code quality/security
+            checks so integration conflicts are caught within minutes.
+          </p>
         </div>
-        <div class="stage">
-          <div class="stage-num">STEP 02</div>
-          <h3>Build</h3>
-          <p>Jenkins compiles the application, resolves dependencies, and packages artifacts on a controller or agent.</p>
-        </div>
-        <div class="stage">
-          <div class="stage-num">STEP 03</div>
-          <h3>Automated Test</h3>
-          <p>Unit, integration, or security tests run automatically and report pass/fail results immediately.</p>
-        </div>
-        <div class="stage">
-          <div class="stage-num">STEP 04</div>
-          <h3>Deploy</h3>
-          <p>Verified builds are promoted to staging, production, containers, or cloud environments.</p>
+
+        <div class="concept-card">
+          <span class="concept-tag">Stages 05 – 06</span>
+          <h3>Continuous Delivery / Deployment (CD)</h3>
+          <p>
+            Once CI passes, the application is packaged into an immutable artifact (such as a
+            container image) and deployed to staging or production—either behind a manual approval
+            gate (<strong>Delivery</strong>) or completely automatically (<strong>Deployment</strong>).
+          </p>
         </div>
       </div>
     </section>
 
-    <section id="features">
-      <h2>Why Teams Use Jenkins</h2>
-      <p class="section-intro">
-        Its flexibility and ecosystem make it a staple across DevOps and software engineering teams.
+    <!-- Detailed Step-by-Step Walkthrough -->
+    <section id="stages">
+      <h2 class="section-title">Step-by-Step Pipeline Breakdown</h2>
+      <p class="section-subtitle">
+        Detailed look at what happens under the hood during each stage, including inputs,
+        execution tasks, and exit criteria.
       </p>
 
-      <div class="grid">
-        <div class="card">
-          <h3>Vast Plugin Ecosystem</h3>
-          <p>Integrates with Git, Docker, Kubernetes, AWS, Terraform, Maven, Slack, and hundreds of other tools.</p>
+      <div class="timeline">
+        <!-- Stage 1 -->
+        <article class="step-card" id="stage-1">
+          <div class="step-top">
+            <div class="step-heading">
+              <span class="step-badge">01</span>
+              <h3>Source Control &amp; Trigger</h3>
+            </div>
+            <span class="phase-label">CI Phase</span>
+          </div>
+          <p class="step-summary">
+            The pipeline begins when a developer commits code or merges a pull request into the
+            central Git repository. A webhook notifies the CI server (such as Jenkins) to clone
+            the exact commit SHA into a clean workspace.
+          </p>
+          <div class="step-details">
+            <div class="detail-item">
+              <h4>Input &amp; Trigger</h4>
+              <p><code>git push</code> or Pull Request merge event sent via GitHub/GitLab webhook.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Key Actions</h4>
+              <p>Checkout repository branch, verify commit metadata, and load pipeline definition (<code>Jenkinsfile</code>).</p>
+            </div>
+            <div class="detail-item">
+              <h4>Common Tools</h4>
+              <p>Git, GitHub, GitLab, Bitbucket, Jenkins SCM.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Stage 2 -->
+        <article class="step-card" id="stage-2">
+          <div class="step-top">
+            <div class="step-heading">
+              <span class="step-badge">02</span>
+              <h3>Build &amp; Dependency Resolution</h3>
+            </div>
+            <span class="phase-label">CI Phase</span>
+          </div>
+          <p class="step-summary">
+            Raw source code is compiled or bundled into runnable binaries or static web assets.
+            External libraries are downloaded cleanly from package registries to guarantee
+            reproducible builds.
+          </p>
+          <div class="step-details">
+            <div class="detail-item">
+              <h4>Input &amp; Trigger</h4>
+              <p>Checked-out source files and lockfiles (<code>pom.xml</code>, <code>package-lock.json</code>, <code>requirements.txt</code>).</p>
+            </div>
+            <div class="detail-item">
+              <h4>Key Actions</h4>
+              <p>Fetch dependencies, compile source code, transpile frontend assets, and fail fast on syntax errors.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Common Tools</h4>
+              <p>Maven, Gradle, npm/Vite, Go compiler, Make.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Stage 3 -->
+        <article class="step-card" id="stage-3">
+          <div class="step-top">
+            <div class="step-heading">
+              <span class="step-badge">03</span>
+              <h3>Automated Testing</h3>
+            </div>
+            <span class="phase-label">CI Phase</span>
+          </div>
+          <p class="step-summary">
+            Multiple layers of automated tests run against the freshly built application to verify
+            logic, API contracts, and regressions before any artifact is packaged for release.
+          </p>
+          <div class="step-details">
+            <div class="detail-item">
+              <h4>Input &amp; Trigger</h4>
+              <p>Compiled application binaries and isolated test fixtures or ephemeral databases.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Key Actions</h4>
+              <p>Run unit tests, API integration tests, and generate JUnit XML &amp; code coverage reports.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Common Tools</h4>
+              <p>JUnit, PyTest, Jest, Selenium, Playwright.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Stage 4 -->
+        <article class="step-card" id="stage-4">
+          <div class="step-top">
+            <div class="step-heading">
+              <span class="step-badge">04</span>
+              <h3>Code Quality &amp; Security Scanning</h3>
+            </div>
+            <span class="phase-label">CI Phase (DevSecOps)</span>
+          </div>
+          <p class="step-summary">
+            Static analysis and dependency scanners inspect the codebase for known CVEs, hardcoded
+            secrets, and maintainability issues. Quality gates block builds that exceed risk thresholds.
+          </p>
+          <div class="step-details">
+            <div class="detail-item">
+              <h4>Input &amp; Trigger</h4>
+              <p>Source code, dependency trees, and test coverage metrics.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Key Actions</h4>
+              <p>Run linting, Static Application Security Testing (SAST), and Software Composition Analysis (SCA).</p>
+            </div>
+            <div class="detail-item">
+              <h4>Common Tools</h4>
+              <p>SonarQube, Trivy, Snyk, OWASP Dependency-Check.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Stage 5 -->
+        <article class="step-card cd-phase" id="stage-5">
+          <div class="step-top">
+            <div class="step-heading">
+              <span class="step-badge">05</span>
+              <h3>Artifact Packaging &amp; Registry Push</h3>
+            </div>
+            <span class="phase-label">CD Phase</span>
+          </div>
+          <p class="step-summary">
+            The verified build is bundled into a versioned, immutable deployment unit—most commonly
+            a Docker container image—tagged with the Git commit SHA and pushed to a central registry.
+          </p>
+          <div class="step-details">
+            <div class="detail-item">
+              <h4>Input &amp; Trigger</h4>
+              <p>Verified build output, <code>Dockerfile</code>, and semantic/commit version tag.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Key Actions</h4>
+              <p>Build container image, scan image layers for OS vulnerabilities, and push to artifact registry.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Common Tools</h4>
+              <p>Docker, Amazon ECR, Docker Hub, JFrog Artifactory, Nexus.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Stage 6 -->
+        <article class="step-card cd-phase" id="stage-6">
+          <div class="step-top">
+            <div class="step-heading">
+              <span class="step-badge">06</span>
+              <h3>Environment Deployment &amp; Verification</h3>
+            </div>
+            <span class="phase-label">CD Phase</span>
+          </div>
+          <p class="step-summary">
+            The tagged artifact is rolled out to Staging for smoke testing and then promoted to
+            Production using zero-downtime strategies such as rolling updates or blue/green deployments.
+          </p>
+          <div class="step-details">
+            <div class="detail-item">
+              <h4>Input &amp; Trigger</h4>
+              <p>Signed image/artifact from registry and environment-specific configuration/secrets.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Key Actions</h4>
+              <p>Deploy to server/cluster, run health checks &amp; smoke tests, and trigger automatic rollback if probes fail.</p>
+            </div>
+            <div class="detail-item">
+              <h4>Common Tools</h4>
+              <p>Kubernetes, AWS EC2/ECS, Ansible, Terraform, Nginx/Apache.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Declarative Jenkinsfile Example -->
+    <section id="jenkinsfile">
+      <h2 class="section-title">Sample Declarative Jenkinsfile</h2>
+      <p class="section-subtitle">
+        How these 6 stages look when defined as code in a repository's <code>Jenkinsfile</code>:
+      </p>
+
+      <div class="code-panel">
+        <div class="code-header">
+          <span>Jenkinsfile (Declarative Pipeline)</span>
+          <span>Groovy DSL</span>
         </div>
-        <div class="card">
-          <h3>Pipeline as Code</h3>
-          <p>Declarative and Scripted Pipelines let you version-control your build logic right alongside app code.</p>
-        </div>
-        <div class="card">
-          <h3>Distributed Builds</h3>
-          <p>Offloads heavy build and test workloads from the Jenkins controller to dedicated agent nodes.</p>
-        </div>
+        <pre><code><span class="kw">pipeline</span> {
+    <span class="kw">agent</span> any
+
+    <span class="kw">stages</span> {
+        <span class="kw">stage</span>(<span class="str">'01. Source'</span>) {
+            <span class="kw">steps</span> { <span class="kw">checkout</span> scm }
+        }
+        <span class="kw">stage</span>(<span class="str">'02. Build'</span>) {
+            <span class="kw">steps</span> { <span class="kw">sh</span> <span class="str">'echo "Compiling application &amp; resolving dependencies..."'</span> }
+        }
+        <span class="kw">stage</span>(<span class="str">'03. Test'</span>) {
+            <span class="kw">steps</span> { <span class="kw">sh</span> <span class="str">'echo "Running unit &amp; integration test suites..."'</span> }
+        }
+        <span class="kw">stage</span>(<span class="str">'04. Security Scan'</span>) {
+            <span class="kw">steps</span> { <span class="kw">sh</span> <span class="str">'echo "Running static analysis &amp; vulnerability checks..."'</span> }
+        }
+        <span class="kw">stage</span>(<span class="str">'05. Package'</span>) {
+            <span class="kw">steps</span> { <span class="kw">sh</span> <span class="str">'echo "Building &amp; pushing versioned artifact..."'</span> }
+        }
+        <span class="kw">stage</span>(<span class="str">'06. Deploy'</span>) {
+            <span class="kw">steps</span> { <span class="kw">sh</span> <span class="str">'echo "Deploying to web server &amp; verifying health..."'</span> }
+        }
+    }
+}</code></pre>
       </div>
     </section>
   </main>
 
   <footer>
-    Jenkins — Continuous Integration &amp; Continuous Delivery Overview
+    CI/CD Pipeline Architecture &amp; Stage Reference &bull; Hosted on Web Server
   </footer>
 </body>
 </html>
